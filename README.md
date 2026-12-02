@@ -99,27 +99,6 @@ feistel/                 the nine Feistel/GFN/SPN constructions and TWINE with f
 results/walsh_diag.csv   the energies behind Tables 5 and 13 (N = 200,000 per class)
 ```
 
-## Which file backs which result
-
-| Paper | Command | Output |
-|---|---|---|
-| Cipher correctness | `python -m ciphers.check` | official test vectors of all eight ciphers; key-free end of SKINNY/CRAFT; branch numbers 2/4/5; exchanged variants |
-| Table 4 (r_FD), Fig. 1b, Sec. 2.1 (SKINNY 4–6, CRAFT 5–7), Table 4 footnote a | `python diffusion/full_diffusion.py` | r_FD of the 8 ciphers and the 6 MixColumns-exchange variants, minimum % of bits reached per round, round in which d1 is fully diffused |
-| Table 5, Table 13, energies of Fig. 2 and 4 | `python walsh_energy/walsh_energy.py --all --orders 1 2 3` | E^(1), E^(≤2) per round, r_W, r_N, r_N^(≤2) |
-| Sec. 5: fourth order | `python walsh_energy/walsh_energy.py --cipher <c> --orders 3 4` | r_N of orders 3 and 4 |
-| App. C: thresholds 3–20 σ0 | `... walsh_energy.py --cipher <c> --factors 3 5 10 15 20` | r_N for each factor |
-| App. C, Table 14: sample size | `... walsh_energy.py --cipher <c> --n 5000000` | r_N for N samples per class |
-| Sec. 7: key-free end undone | `... walsh_energy.py --cipher skinny --orders 1 --peel` | energies after undoing the key-free operations (SKINNY, CRAFT) |
-| App. C: validation of σ0 | `python walsh_energy/noise_level_check.py --bits 64 --trials 300` | empirical sd / σ0 and max \|E\|/σ0 under a uniform null |
-| App. C: other masks | `python walsh_energy/other_masks.py --cipher <c>` | r_N of weight-3 diagonal masks and of weight-≤2 masks on (C0, C1) |
-| Table 9, Table 15 | `python walsh_distinguishers/walsh_classifiers.py --cipher <c> --order 3` | Walsh-LLR and logistic-regression accuracy and CPU time per phase |
-| Table 1 (logistic regression) | `... walsh_classifiers.py --cipher <c> --order 1 --rounds <r> --n-eval 1000000` | first-order accuracy on 10^6 evaluation samples |
-| Table 10, Table 1 (key recovery), Sec. 8 text | `python walsh_distinguishers/key_recovery.py --table10 [--cipher <c>]` | keys (of 20) with the whole subkey recovered, components recovered, remaining candidates |
-| Table 7, Table 12 | `python feistel/feistel_analysis.py diffusion` / `walsh --set twin` / `scan --set twin` | r_FD, r_N^(≤2), input differences of the nine constructions |
-| Table 8 | `python feistel/feistel_analysis.py structure` / `diffusion --set twine` / `walsh --set twine` | DRmax, AS_D, r_FD, r_N^(≤2) of the five TWINE shuffles |
-
-`<c>` is one of `beanie, led, mantis, midori, skinny, craft, present, gift`.
-
 ## Files
 
 ### `ciphers/`
