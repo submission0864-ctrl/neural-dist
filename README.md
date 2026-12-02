@@ -99,66 +99,6 @@ feistel/                 the nine Feistel/GFN/SPN constructions and TWINE with f
 results/walsh_diag.csv   the energies behind Tables 5 and 13 (N = 200,000 per class)
 ```
 
-## Files
-
-### `ciphers/`
-
-All eight files have the same interface: `BLOCK_BITS`, `DIFFS` (the directions d1, d2, d3 of Table 11),
-`random_keys(n, rng)`, `encrypt(p, key, nr)`, `make_train_data_1st_order / _2nd_order / _3rd_order`, and
-`ciphertexts(n, nr, order)` (the raw ciphertext words of the same samples). A sample with label 1 is the
-structure of 2^k plaintexts p ⊕ (XOR of a subset of d1..dk); a sample with label 0 is 2^k independent
-random plaintexts; all 2^k plaintexts of a sample are encrypted under one fresh random key.
-
-| File | Content |
-|---|---|
-| `common.py` | GF(2^4) arithmetic, cell and S-box helpers, the generic data generator |
-| `beanie.py` | BEANIE: nr − 1 full rounds, a last round without MixColumns, a final key; independent random round keys |
-| `led.py` | LED-64 |
-| `midori.py` | Midori64 |
-| `mantis.py` | MANTIS_r: round r = MANTIS_r (r forward rounds, middle layer, r backward rounds), random tweak per sample |
-| `skinny.py` | SKINNY-64-128; `undo_keyfree_end` undoes MixColumns, ShiftRows and the S-boxes of rows 2–3 of the last round |
-| `craft.py` | CRAFT, random tweak per sample; `undo_keyfree_end` undoes SubBox, PermuteNibbles and MixColumn of the last round |
-| `present.py` | PRESENT-80 |
-| `gift.py` | GIFT-64-128 |
-| `exchanged.py` | the six MixColumns-exchange variants of Table 4 (a cipher with only its matrix replaced) |
-| `check.py` | self-test |
-
-### `diffusion/`
-
-| File | Content |
-|---|---|
-| `full_diffusion.py` | active-bit propagation of Definition 1 with exact bit dependencies of every layer |
-
-### `walsh_energy/`
-
-| File | Content |
-|---|---|
-| `walsh_energy.py` | Algorithm 1: baseline-subtracted energies for weight 1 and weight ≤ 2, orders 1–4, any N and threshold factor, optional undoing of the key-free end |
-| `noise_level_check.py` | Monte Carlo check of σ0 = 2√M/N |
-| `other_masks.py` | weight-3 diagonal masks and weight-≤2 masks on the ciphertext pair |
-
-### `walsh_distinguishers/`
-
-| File | Content |
-|---|---|
-| `walsh_classifiers.py` | Walsh-LLR (no training) and logistic regression on the bits of the difference, its Hamming weight and the 100 strongest weight-2 products (Algorithm 3) |
-| `key_recovery_core.py` | attack engine (Algorithm 2): calibration, partial decryption, scoring, unique-best ranking |
-| `key_recovery.py` | per-cipher description of the last round and the key components, the settings of Table 10, command line |
-
-In the key recovery, Walsh-LLR uses all bits of the difference, and logistic regression is fitted per key
-component on the bits it determines and their pairwise products. Rounds are given as the distinguisher
-round d; the attack is on d + 1 rounds, except CRAFT (d + 2: its key-free last round is undone without a
-key guess, so d = r − 1 of the paper) and MANTIS (MANTIS_d: the last backward round is attacked). Each
-setting is calibrated once (seed 0, 5·10^5 samples) and attacked under 20 keys (seeds 1001–1020).
-
-### `feistel/`
-
-| File | Content |
-|---|---|
-| `twin_ciphers.py` | the nine constructions of Section 6 (SPN / two-branch Feistel / four-branch Type-II GFN with the SKINNY, MANTIS or LED matrix), data generator |
-| `twine_shuffle.py` | TWINE with five block shuffles, data generator, DRmax and AS_D (exact search over truncated differences) |
-| `feistel_analysis.py` | r_FD, Walsh energy and r_N^(≤2), the input-difference rule, DRmax and AS_D |
-
 ## Notes
 
 * Cells are numbered from the most significant nibble (cell 0); differences are written as integers in this order.
